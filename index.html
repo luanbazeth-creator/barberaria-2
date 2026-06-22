@@ -1,0 +1,454 @@
+﻿<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BARBERARIA</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial,sans-serif;
+        }
+
+        body {
+            background: #121212;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #f5b041;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: #1f1f1f;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: #f5b041;
+            width: 100%;
+        }
+
+            .btn:hover {
+                background: #d68910;
+            }
+
+        .admin-btn {
+            background: #3498db;
+            color: white;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f5b041;
+            color: black;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .excluir {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .whatsapp {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(0,0,0,.4);
+        }
+
+        #adminArea {
+            display: none;
+        }
+
+        .info {
+            background: #2c2c2c;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <button class="admin-btn" onclick="abrirLogin()">
+            🔐 Área do Administrador
+        </button>
+
+        <div id="clienteArea">
+
+            <div class="card">
+
+                <h1>💈 BARBEARIA</h1>
+
+                <input type="text" id="nome" placeholder="Nome">
+
+                <input type="tel" id="telefone" placeholder="Telefone">
+
+                <select id="servico">
+                    <option value="">Selecione o serviço</option>
+                    <option>Corte Masculino </option>
+                    <option>Barba </option>
+                    <option>Corte + Barba </option>
+                    <option>Sobrancelha </option>
+
+                </select>
+
+                <input type="date" id="data">
+
+                <select id="hora">
+                    <option value="">Selecione o horário</option>
+                    <option>08:00</option>
+                    <option>08:30</option>
+                    <option>09:00</option>
+                    <option>09:30</option>
+                    <option>10:00</option>
+                    <option>10:30</option>
+                    <option>11:00</option>
+                    <option>11:30</option>
+                    <option>13:00</option>
+                    <option>13:30</option>
+                    <option>14:00</option>
+                    <option>14:30</option>
+                    <option>15:00</option>
+                    <option>15:30</option>
+                    <option>16:00</option>
+                    <option>16:30</option>
+                    <option>17:00</option>
+                    <option>17:30</option>
+                    <option>18:00</option>
+                    <option>18:30</option>
+                </select>
+
+                <button class="btn" id="btnAgendar" onclick="agendar()">
+                    Agendar Horário
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="adminArea">
+
+            <div class="card">
+
+                <h2>Painel do Barbeiro</h2>
+
+                <div class="info">
+                    Total de Agendamentos:
+                    <span id="total">0</span>
+                </div>
+
+                <div class="info">
+                    Faturamento:
+                    R$ <span id="faturamento">0</span>
+                </div>
+
+            </div>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Telefone</th>
+                            <th>Serviço</th>
+                            <th>Data</th>
+                            <th>Hora</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="lista"></tbody>
+
+                </table>
+
+                <br>
+
+                <button class="btn" onclick="fecharAdmin()">
+                    Voltar
+                </button>
+
+        </div>
+
+    </div>
+
+    <a class="whatsapp"
+       href="https://wa.me/5522998168216"
+       target="_blank">
+        📱 WhatsApp
+    </a>
+
+    <script>
+
+            let agendamentos =
+            JSON.parse(localStorage.getItem("agendamentos")) || [];
+
+            const precos = {
+                "Corte Masculino": 30,
+            "Barba": 20,
+            "Corte + Barba": 45,
+            "Sobrancelha": 10
+};
+
+        function salvar() {
+                localStorage.setItem(
+                    "agendamentos",
+                    JSON.stringify(agendamentos)
+                );
+}
+
+            function calcularFaturamento() {
+
+                let faturamento = 0;
+
+        agendamentos.forEach(a => {
+                faturamento += precos[a.servico] || 0;
+        });
+
+            return faturamento;
+}
+
+            function agendar() {
+
+        const nome =
+            document.getElementById("nome").value;
+
+            const telefone =
+            document.getElementById("telefone").value;
+
+            const servico =
+            document.getElementById("servico").value;
+
+            const data =
+            document.getElementById("data").value;
+
+            const hora =
+            document.getElementById("hora").value;
+
+            if (!nome || !telefone || !servico || !data || !hora) {
+
+                alert("PREENCHA TODOS OS CAMPOS");
+            return;
+
+        }
+
+            const ocupado =
+            agendamentos.some(a =>
+            a.data === data &&
+            a.hora === hora
+            );
+
+            if (ocupado) {
+
+                alert("Horário já ocupado!");
+            return;
+
+        }
+
+            agendamentos.push({
+                nome,
+                telefone,
+                servico,
+                data,
+                hora
+            });
+
+                salvar();
+
+                if (document.getElementById("adminArea").offsetParent !== null) {
+                    carregarTabela();
+                }
+
+
+            alert("Agendamento realizado!");
+
+            document.getElementById("nome").value = "";
+            document.getElementById("telefone").value = "";
+            document.getElementById("servico").value = "";
+            document.getElementById("data").value = "";
+            document.getElementById("hora").value = "";
+
+}
+        function abrirLogin() {
+
+            let senhaSalva = localStorage.getItem("senhaAdmin");
+
+            // SE NÃO EXISTE SENHA → CRIA UMA
+            if (!senhaSalva) {
+
+                let novaSenha = prompt("Crie uma senha para o administrador:");
+
+                if (!novaSenha) {
+                    alert("Senha inválida!");
+                    return;
+                }
+
+                localStorage.setItem("senhaAdmin", novaSenha);
+
+                alert("Senha criada com sucesso!");
+                return;
+            }
+
+            // SE EXISTE → LOGIN NORMAL
+            const senha = prompt("Digite a senha do administrador:");
+
+            if (senha === senhaSalva) {
+
+                document.getElementById("clienteArea").style.display = "none";
+                document.getElementById("adminArea").style.display = "block";
+
+                carregarTabela();
+
+            } else {
+                alert("Senha incorreta");
+            }
+        }
+
+            function fecharAdmin() {
+
+                document.getElementById("clienteArea")
+                    .style.display = "block";
+
+            document.getElementById("adminArea")
+            .style.display = "none";
+
+}
+
+            function carregarTabela() {
+
+        const lista =
+            document.getElementById("lista");
+
+            lista.innerHTML = "";
+
+        agendamentos.forEach((a, index) => {
+
+                lista.innerHTML += `
+<tr>
+<td>${a.nome}</td>
+<td>${a.telefone}</td>
+<td>${a.servico}</td>
+<td>${a.data}</td>
+<td>${a.hora}</td>
+<td>
+<button
+class="excluir"
+onclick="excluir(${index})">
+Excluir
+</button>
+</td>
+</tr>
+`;
+
+        });
+
+            document.getElementById("total")
+            .innerText = agendamentos.length;
+
+            document.getElementById("faturamento")
+            .innerText = calcularFaturamento().toFixed(2);
+
+}
+
+            function excluir(index) {
+
+        if (confirm("Excluir agendamento?")) {
+
+                agendamentos.splice(index, 1);
+
+            salvar();
+
+            carregarTabela();
+
+            atualizarHorarios();
+        }
+
+}
+
+
+        function atualizarHorarios() {
+
+            const selectHora = document.getElementById("hora");
+
+            // pega todos os horários já ocupados
+            const ocupados = agendamentos.map(a => a.hora);
+
+            // percorre todas as opções do select
+            for (let i = 0; i < selectHora.options.length; i++) {
+
+                const option = selectHora.options[i];
+
+                if (option.value === "") continue;
+
+                // se já foi usado, desativa
+                option.disabled = ocupados.includes(option.value);
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", function () {
+
+            document.getElementById("servico").addEventListener("change", function () {
+                const servico = this.value;
+                const preco = precos[servico] || 0;
+
+                document.querySelector(".btn").innerText =
+                    `Agendar - R$ ${preco}`;
+            });
+
+        });
+
+    </script>
