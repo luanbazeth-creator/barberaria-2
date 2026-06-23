@@ -17,9 +17,10 @@
         }
 
         body {
-            background: #121212;
+            background: linear-gradient( 135deg, #0f172a, #1e293b, #111827 );
             color: white;
             padding: 20px;
+            min-height: 100vh;
         }
 
         .container {
@@ -27,16 +28,21 @@
             margin: auto;
         }
 
-        h1, h2 {
-            color: #f5b041;
-            margin-bottom: 15px;
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(245,176,65,0.5);
         }
 
         .card {
-            background: #1f1f1f;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
             padding: 20px;
-            border-radius: 10px;
+            border-radius: 15px;
             margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
         }
 
         input, select {
@@ -69,6 +75,17 @@
             color: white;
             margin-bottom: 20px;
             width: 100%;
+        }
+
+        .btn,
+        .admin-btn {
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover,
+        .admin-btn:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 8px 20px rgba(0,0,0,0.3);
         }
 
         table {
@@ -116,6 +133,12 @@
             border-radius: 6px;
             margin-bottom: 10px;
         }
+
+        option:disabled {
+            color: #888;
+            background: #2c2c2c;
+        }
+
     </style>
 
 </head>
@@ -132,11 +155,11 @@
 
             <div class="card">
 
-                <h1>💈 BARBEARIA</h1>
+                <h1>💈 BARBEARIA 💈</h1>
 
                 <input type="text" id="nome" placeholder="Nome">
 
-                <input type="tel" id="telefone" placeholder="Telefone">
+                <input type="tel" id="telefone" placeholder="Telefone" inputmode="numeric" pattern="[0-9]*">
 
                 <select id="servico">
                     <option value="">Selecione o serviço</option>
@@ -196,6 +219,12 @@
                     Faturamento:
                     R$ <span id="faturamento">0</span>
                 </div>
+
+                <button class="btn" onclick="trocarSenha()">
+                    🔑 Trocar Senha
+                </button>
+
+                <br><br>
 
             </div>
 
@@ -299,6 +328,19 @@
 
         }
 
+                const confirmacao = confirm(
+                    `Confirmar agendamento?
+
+                    Nome: ${nome}
+                    Serviço: ${servico}
+                    Data: ${data}
+                    Hora: ${hora}`
+                );
+
+                if (!confirmacao) {
+                    return;
+                }
+
             agendamentos.push({
                 nome,
                 telefone,
@@ -308,6 +350,8 @@
             });
 
                 salvar();
+
+                atualizarHorarios();
 
                 if (document.getElementById("adminArea").offsetParent !== null) {
                     carregarTabela();
@@ -327,7 +371,6 @@
 
             let senhaSalva = localStorage.getItem("senhaAdmin");
 
-            // SE NÃO EXISTE SENHA → CRIA UMA
             if (!senhaSalva) {
 
                 let novaSenha = prompt("Crie uma senha para o administrador:");
@@ -343,7 +386,6 @@
                 return;
             }
 
-            // SE EXISTE → LOGIN NORMAL
             const senha = prompt("Digite a senha do administrador:");
 
             if (senha === senhaSalva) {
@@ -378,21 +420,21 @@
         agendamentos.forEach((a, index) => {
 
                 lista.innerHTML += `
-<tr>
-<td>${a.nome}</td>
-<td>${a.telefone}</td>
-<td>${a.servico}</td>
-<td>${a.data}</td>
-<td>${a.hora}</td>
-<td>
-<button
-class="excluir"
-onclick="excluir(${index})">
-Excluir
-</button>
-</td>
-</tr>
-`;
+                <tr>
+                <td>${a.nome}</td>
+                <td>${a.telefone}</td>
+                <td>${a.servico}</td>
+                <td>${a.data}</td>
+                <td>${a.hora}</td>
+                <td>
+                <button
+                class="excluir"
+                onclick="excluir(${index})">
+                Excluir
+                </button>
+                </td>
+                </tr>
+                `;
 
         });
 
@@ -422,30 +464,61 @@ Excluir
 
         function atualizarHorarios() {
 
-            const selectHora = document.getElementById("hora");
+            const dataSelecionada =
+                document.getElementById("data").value;
 
-            // pega todos os horários já ocupados
-            const ocupados = agendamentos.map(a => a.hora);
+            const selectHora =
+                document.getElementById("hora");
 
-            // percorre todas as opções do select
             for (let i = 0; i < selectHora.options.length; i++) {
 
                 const option = selectHora.options[i];
 
                 if (option.value === "") continue;
 
-                // se já foi usado, desativa
-                option.disabled = ocupados.includes(option.value);
+                option.disabled = agendamentos.some(a =>
+                    a.data === dataSelecionada &&
+                    a.hora === option.value
+                );
             }
+        }
+
+        function trocarSenha() {
+
+            const senhaAtual = prompt("Digite a senha atual:");
+
+            const senhaSalva = localStorage.getItem("senhaAdmin");
+
+            if (senhaAtual !== senhaSalva) {
+                alert("Senha atual incorreta!");
+                return;
+            }
+
+            const novaSenha = prompt("Digite a nova senha:");
+
+            if (!novaSenha) {
+                alert("Senha inválida!");
+                return;
+            }
+
+            localStorage.setItem("senhaAdmin", novaSenha);
+
+            alert("Senha alterada com sucesso!");
         }
 
         window.addEventListener("DOMContentLoaded", function () {
 
+            atualizarHorarios();
+
+            document.getElementById("data")
+                .addEventListener("change", atualizarHorarios);
+
             document.getElementById("servico").addEventListener("change", function () {
+
                 const servico = this.value;
                 const preco = precos[servico] || 0;
 
-                document.querySelector(".btn").innerText =
+                document.getElementById("btnAgendar").innerText =
                     `Agendar - R$ ${preco}`;
             });
 
